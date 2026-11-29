@@ -107,4 +107,38 @@ RSpec.describe ComicInfo::ComicVine do
       expect(found.story_arcs).to eq ['Futuristic Tales']
     end
   end
+
+  describe '#issue_at' do
+    it 'reads the issue from its Comic Vine page' do
+      page = 'https://comicvine.gamespot.com/cory-doctorows-futuristic-tales-of-the-here-and-no/4000-140529/'
+
+      found = comic_vine.issue_at page
+
+      expect(found).to be_a ComicInfo::Issue
+      expect(found.series).to eq "Cory Doctorow's Futuristic Tales of the Here and Now"
+      expect(found.number).to eq '1'
+      expect(found.title).to eq "Anda's Game"
+      expect(found.web_links).to eq [page]
+    end
+
+    it 'reads an issue page without its slash or slug' do
+      found = comic_vine.issue_at 'https://comicvine.gamespot.com/anything/4000-140529'
+
+      expect(found.number).to eq '1'
+    end
+
+    it 'is nothing for a URL that is not a Comic Vine issue page' do
+      pages = [
+        'https://comicvine.gamespot.com/cory-doctorows-futuristic-tales-of-the-here-and-no/4050-23437/',
+        'https://comicvine.gamespot.com/cory-doctorows-futuristic-tales-of-the-here-and-no/4000-abc/',
+        'https://comicvine.gamespot.com/',
+        'https://example.org/cory-doctorows-futuristic-tales-of-the-here-and-no/4000-140529/',
+        'not a URL'
+      ]
+
+      pages.each do |page|
+        expect(comic_vine.issue_at(page)).to be_nil, page
+      end
+    end
+  end
 end
