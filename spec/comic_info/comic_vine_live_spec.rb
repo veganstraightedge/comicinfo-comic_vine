@@ -22,5 +22,15 @@ RSpec.describe ComicInfo::ComicVine do
       expect(found.publisher).to eq 'Image'
       expect(found.writer).to include 'Brian K. Vaughan'
     end
+
+    it 'reads Saga #1 from its page' do
+      issue = ComicInfo.load fixture_path('saga_1_2012.xml')
+      page  = comic_vine.matches(issue).first.site_url
+
+      found = comic_vine.issue_at page
+      expect(found.series).to eq 'Saga'
+      expect(found.number).to eq '1'
+      expect(found.web_links).to eq [page]
+    end
   end
 end

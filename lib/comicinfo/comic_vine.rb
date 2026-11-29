@@ -66,15 +66,47 @@ module ComicInfo
       id = Integer match.id, 10, exception: false
       raise APIError, "No issue with the ID #{match.id}" unless id
 
+      issue_with_id id
+    end
+
+    # Everything Comic Vine knows about the issue whose page on its site is url, as a
+    # ComicInfo::Issue, or nil when url isn't a Comic Vine issue page.
+    #
+    # The page's last path part, 4000- and the issue's ID, is what's read; the slug before it isn't.
+    def issue_at url
+      page = parsed url
+      return unless page && page.host == URI.parse(home_url).host
+
+      id = issue_id page.path.split('/').last.to_s
+      issue_with_id id if id
+    end
+
+    private
+
+    attr_reader :client
+
+    # The issue with Comic Vine's id, and its series
+    def issue_with_id id
       found  = client.issue id
       volume = client.volume found.dig(:volume, :id)
 
       FoundIssue.new(issue: found, volume:).to_issue
     end
 
-    private
+    # The URL, parsed, or nil when it isn't one
+    def parsed url
+      URI.parse url.to_s
+    rescue URI::InvalidURIError
+      nil
+    end
 
-    attr_reader :client
+    # Comic Vine's issue ID, from a page's last path part, 4000- then the ID, or nil
+    def issue_id path_part
+      prefix = '4000-'
+      return unless path_part.start_with? prefix
+
+      Integer path_part.delete_prefix(prefix), 10, exception: false
+    end
 
     # One issue from the issues list, in its volume, as a match
     def match_for found, volume:
