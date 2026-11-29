@@ -45,6 +45,12 @@ bundle exec rake  # specs and RuboCop
 
 The specs answer every request from a local server with a recorded Comic Vine response from `spec/fixtures/`, so they need no key or network.
 
+`spec/comic_info/comic_vine_live_spec.rb` also calls the real API, when `COMIC_VINE_API_KEY` holds an API key. Without it, it's skipped:
+
+```sh
+COMIC_VINE_API_KEY=your-key bundle exec rake
+```
+
 ## License
 
 [MIT](LICENSE.md)
