@@ -20,8 +20,9 @@ module ComicInfo
     # - api_key: the account's Comic Vine API key
     # - user_agent: names the app, such as "MyApp/1.0". Comic Vine refuses generic HTTP clients
     # - base_url: where the API is, for testing against a server of your own
-    def initialize api_key:, user_agent:, base_url: BASE_URL
-      @client = Client.new(api_key:, base_url:, user_agent:)
+    # - recorder: is handed each response Comic Vine answers with, such as comicinfo-local's, to keep
+    def initialize api_key:, user_agent:, base_url: BASE_URL, recorder: nil
+      @client = Client.new(api_key:, base_url:, recorder:, user_agent:)
     end
 
     def name     = 'Comic Vine'

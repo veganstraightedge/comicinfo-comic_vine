@@ -16,9 +16,12 @@ module ComicInfo
       # The most volumes one list request returns
       VOLUME_LIST_LIMIT = 100
 
-      def initialize api_key:, base_url:, user_agent:
+      # - recorder: answers record(url:, body:), and is handed each response, parsed, with its URL
+      #   without the API key, or nil
+      def initialize api_key:, base_url:, user_agent:, recorder: nil
         @api_key    = api_key
         @base_url   = base_url
+        @recorder   = recorder
         @user_agent = user_agent
       end
 
@@ -70,7 +73,19 @@ module ComicInfo
         # The status is read first: an error response's results are an empty list, whatever was asked for.
         raise APIError, body[:error] unless body[:status_code] == 1
 
+        record path, parameters, body
+
         body[:results]
+      end
+
+      # Hands the recorder the response, with its URL as asked for but without the API key
+      def record path, parameters, body
+        return unless @recorder
+
+        uri       = URI.join @base_url, path
+        uri.query = URI.encode_www_form parameters.merge(format: 'json').sort
+
+        @recorder.record(url: uri.to_s, body:)
       end
     end
   end

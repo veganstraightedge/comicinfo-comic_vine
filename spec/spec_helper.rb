@@ -1,5 +1,6 @@
 require 'comicinfo/comic_vine'
 require_relative 'support/comic_vine_server'
+require_relative 'support/recorded_responses'
 
 # Paths to the files in spec/fixtures
 module FixtureHelpers
